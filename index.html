@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Astroneer · Field Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg:       #0a0e14;
+    --surface:  #111620;
+    --card:     #161d2a;
+    --border:   #1e2a3a;
+    --accent:   #2eb8e6;
+    --amber:    #f0a832;
+    --green:    #3ecf6e;
+    --red:      #e85c5c;
+    --purple:   #9d7cf8;
+    --muted:    #4a5a72;
+    --text:     #c8d8ec;
+    --textdim:  #7a90aa;
+    --mono:     'Space Mono', monospace;
+    --sans:     'DM Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .header-left { display: flex; align-items: baseline; gap: 10px; }
+  .logo {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .logo-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .phase-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--accent);
+    color: var(--bg);
+    padding: 3px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  /* ── NAV TABS ── */
+  nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 2px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  .tab {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 14px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── MAIN ── */
+  main { padding: 20px; max-width: 900px; margin: 0 auto; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── SECTION TITLES ── */
+  .sec-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  /* ── PHASE TRACKER ── */
+  .phase-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  @media (min-width: 600px) {
+    .phase-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .phase-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+  }
+  .phase-card.current {
+    border-color: var(--accent);
+    background: #0f1e2e;
+  }
+  .phase-card.done {
+    border-color: var(--green);
+    opacity: 0.6;
+  }
+  .phase-card .phase-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .phase-card .phase-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .phase-card .phase-status {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .phase-card.current .phase-status { color: var(--accent); }
+  .phase-card.done .phase-status { color: var(--green); }
+  .done-mark {
+    position: absolute;
+    top: 10px; right: 12px;
+    font-size: 14px;
+    color: var(--green);
+  }
+
+  /* ── NOW BOX ── */
+  .now-box {
+    background: linear-gradient(135deg, #0f1e2e 0%, #111a28 100%);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+  .now-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .now-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .now-sub { font-size: 13px; color: var(--textdim); margin-bottom: 14px; }
+  .now-steps { list-style: none; }
+  .now-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .now-steps li:last-child { border-bottom: none; }
+  .step-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    min-width: 18px;
+    margin-top: 1px;
+  }
+  .now-next {
+    margin-top: 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--amber);
+  }
+
+  /* ── CHECKLISTS ── */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li.checked { opacity: 0.45; }
+  .checklist li.checked .check-text { text-decoration: line-through; }
+  .check-box {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--muted);
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .checklist li.checked .check-box {
+    background: var(--green);
+    border-color: var(--green);
+    color: var(--bg);
+  }
+  .check-text { font-size: 14px; color: var(--text); }
+  .check-sub { font-size: 12px; color: var(--textdim); margin-top: 2px; }
+
+  /* ── TABLES ── */
+  .ref-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ref-table th {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--accent);
+    padding: 7px 10px;
+    text-align: left;
+  }
+  .ref-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .ref-table tr:nth-child(even) td { background: #0f1620; }
+  .ref-table tr:last-child td { border-bottom: none; }
+  .ref-table .key { color: var(--amber); font-weight: 600; }
+  .ref-table .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 2px 6px;
+    border-radius: 2px;
+    background: var(--border);
+    color: var(--textdim);
+    margin-right: 4px;
+  }
+  .tag.green { background: #1a3a26; color: var(--green); }
+  .tag.red   { background: #2e1a1a; color: var(--red); }
+  .tag.amber { background: #2e2010; color: var(--amber); }
+  .tag.purple{ background: #1e1835; color: var(--purple); }
+
+  /* ── GRID ── */
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: 1fr 1fr; } }
+
+  /* ── SESSION LOOP ── */
+  .session-row {
+    display: grid;
+    grid-template-columns: 70px 90px 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .session-row:last-child { border-bottom: none; }
+  .session-cell {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .session-phase {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    border-right: 1px solid var(--border);
+  }
+  .session-time {
+    font-size: 12px;
+    color: var(--textdim);
+    border-right: 1px solid var(--border);
+    font-family: var(--mono);
+  }
+
+  /* ── BEACON GRID ── */
+  .beacon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .beacon-card {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .beacon-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .beacon-label { font-size: 13px; font-weight: 600; color: var(--text); }
+  .beacon-desc { font-size: 12px; color: var(--textdim); margin-top: 2px; }
+
+  /* ── ROVER SLOTS ── */
+  .rover-diagram {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .rover-slot {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px;
+  }
+  .rover-slot .slot-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+  .rover-slot .slot-item { font-size: 13px; font-weight: 600; color: var(--accent); }
+  .rover-slot .slot-note { font-size: 12px; color: var(--textdim); margin-top: 3px; }
+  .rover-slot.optional { border-style: dashed; }
+  .rover-slot.optional .slot-item { color: var(--muted); }
+
+  /* ── MINDSET ── */
+  .mindset-box {
+    border-left: 3px solid var(--amber);
+    padding: 12px 14px;
+    background: #181408;
+    border-radius: 0 4px 4px 0;
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 12px;
+    font-style: italic;
+  }
+
+  /* ── BORING FIX ── */
+  .boring-item {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .boring-item:last-child { border-bottom: none; }
+  .boring-feel {
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--red);
+    border-right: 1px solid var(--border);
+  }
+  .boring-fix { padding: 10px 12px; font-size: 13px; }
+
+  /* ── PROGRESS RESET ── */
+  .reset-btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+    margin-top: 16px;
+  }
+  .reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* ── UTIL ── */
+  .muted { color: var(--textdim); }
+  .accent { color: var(--accent); }
+  .amber { color: var(--amber); }
+  .green { color: var(--green); }
+  .red { color: var(--red); }
+  .purple { color: var(--purple); }
+  .mono { font-family: var(--mono); }
+  .small { font-size: 12px; }
+  .mt8 { margin-top: 8px; }
+  .mt16 { margin-top: 16px; }
+  .mb8 { margin-bottom: 8px; }
+  .spacer { height: 20px; }
+  b { font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <span class="logo">Astroneer</span>
+    <span class="logo-sub">Field Guide</span>
+  </div>
+  <span class="phase-badge" id="header-phase">Phase 1</span>
+</header>
+
+<nav>
+  <button class="tab active" onclick="showPanel('now')">▸ Now</button>
+  <button class="tab" onclick="showPanel('phases')">Phases</button>
+  <button class="tab" onclick="showPanel('session')">Session</button>
+  <button class="tab" onclick="showPanel('rover')">Rover</button>
+  <button class="tab" onclick="showPanel('ref')">Reference</button>
+  <button class="tab" onclick="showPanel('friction')">Friction</button>
+</nav>
+
+<main>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- NOW PANEL -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="panel active" id="panel-now">
+
+  <div class="now-box" id="now-box">
+    <!-- filled by JS -->
+  </div>
+
+  <div class="sec-title">Phase Progress</div>
+  <div class="phase-grid" id="phase-grid-mini">
+    <!-- filled by JS -->
+  </div>
+
+  <div class="card">
+    <div class="card-title">Mindset Rules</div>
+    <div class="mindset-box">Automation is the real start of the game. Everything before it is setup.</div>
+    <div class="mindset-box">Don't build a static base early — build a mobile system. Rover + Centrifuge + Oxygenator goes anywhere.</div>
+    <div class="mindset-box">If it feels like grinding → you haven't automated yet. Fix that first.</div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PHASES PANEL -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="panel" id="panel-phases">
+
+  <div class="sec-title">Phase Tracker — tap a phase to set as current</div>
+
+  <div id="phase-detail-list">
+    <!-- filled by JS -->
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">Reset all progress</button>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SESSION PANEL -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="panel" id="panel-session">
+
+  <div class="card">
+    <div class="card-title">Session Loop</div>
+    <div class="session-row">
+      <div class="session-cell session-phase">START</div>
+      <div class="session-cell session-time">2 min</div>
+      <div class="session-cell">Fill Research Chamber. Run Centrifuge. Check power lights are green.</div>
+    </div>
+    <div class="session-row">
+      <div class="session-cell session-phase">MIDDLE</div>
+      <div class="session-cell session-time">One goal</div>
+      <div class="session-cell">Pick one objective only. Get tungsten. Activate 2 Gateways. Build Condenser. Not two things — one.</div>
+    </div>
+    <div class="session-row">
+      <div class="session-cell session-phase">END</div>
+      <div class="session-cell session-time">5 min</div>
+      <div class="session-cell">Dump inventory to storage. Queue Research Chamber. Fill soil canisters. Save. Leave it frictionless for next session.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Energy Check — what to do based on how you feel</div>
+    <table class="ref-table">
+      <tr><th>Energy</th><th>Best Activities</th><th>Avoid</th></tr>
+      <tr>
+        <td class="key">■ High</td>
+        <td>New planet. Gateway Engine (drill to core). New automation chain. Glacio/Atrox resource run.</td>
+        <td>Mindless soil loops</td>
+      </tr>
+      <tr>
+        <td class="key">■ Medium</td>
+        <td>Refine and trade. Fill Chamber. Expand base. Desolo/Novus run. Surface Gateways.</td>
+        <td>Major planet trips — won't finish</td>
+      </tr>
+      <tr>
+        <td class="key">■ Low</td>
+        <td>Drive Sylva. Run Centrifuge. Light building. Fill Chamber and watch it run.</td>
+        <td>Core drilling — too much focus</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Session Checklist</div>
+    <ul class="checklist" id="session-checklist">
+      <li onclick="toggleCheck(this,'sc0')">
+        <div class="check-box" id="sc0-box"></div>
+        <div><div class="check-text">Fill Research Chamber</div><div class="check-sub">Never idle it. Bytes are everything.</div></div>
+      </li>
+      <li onclick="toggleCheck(this,'sc1')">
+        <div class="check-box" id="sc1-box"></div>
+        <div><div class="check-text">Run Soil Centrifuge</div><div class="check-sub">3 canisters full → run → refill while exploring.</div></div>
+      </li>
+      <li onclick="toggleCheck(this,'sc2')">
+        <div class="check-box" id="sc2-box"></div>
+        <div><div class="check-text">Check power — all green?</div><div class="check-sub">Red = fix before anything else.</div></div>
+      </li>
+      <li onclick="toggleCheck(this,'sc3')">
+        <div class="check-box" id="sc3-box"></div>
+        <div><div class="check-text">Set one goal for this session</div><div class="check-sub">One. Write it here mentally. Execute that.</div></div>
+      </li>
+      <li onclick="toggleCheck(this,'sc4')">
+        <div class="check-box" id="sc4-box"></div>
+        <div><div class="check-text">Dump inventory / queue storage</div><div class="check-sub">End of session. Leave it clean.</div></div>
+      </li>
+    </ul>
+    <div class="small muted mt8">Session checklists reset each time — use them per-session.</div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- ROVER PANEL -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="panel" id="panel-rover">
+
+  <div class="card">
+    <div class="card-title">Nomad Rover v1 — Medium Rover (early game)</div>
+    <div class="small muted mb8">Build this before a static base. It goes anywhere.</div>
+    <div class="rover-diagram">
+      <div class="rover-slot">
+        <div class="slot-label">Slot 1 · Front Left</div>
+        <div class="slot-item">Oxygenator</div>
+        <div class="slot-note">Non-negotiable. Oxygen network follows the rover.</div>
+      </div>
+      <div class="rover-slot">
+        <div class="slot-label">Slot 2 · Front Right</div>
+        <div class="slot-item">Soil Centrifuge</div>
+        <div class="slot-note">Core automation. Feed 3 canisters, walk away.</div>
+      </div>
+      <div class="rover-slot">
+        <div class="slot-label">Slot 3 · Rear Left</div>
+        <div class="slot-item">Medium Storage</div>
+        <div class="slot-note">Holds soil canisters + excess. Reduces backpack juggling.</div>
+      </div>
+      <div class="rover-slot">
+        <div class="slot-label">Slot 4 · Rear Right</div>
+        <div class="slot-item">Small Battery / Solar</div>
+        <div class="slot-note">Powers Centrifuge and Oxygenator while parked.</div>
+      </div>
+      <div class="rover-slot optional">
+        <div class="slot-label">Optional · Top</div>
+        <div class="slot-item">Winch</div>
+        <div class="slot-note">Pull yourself out of terrain mistakes.</div>
+      </div>
+      <div class="rover-slot optional">
+        <div class="slot-label">Upgrade · Front</div>
+        <div class="slot-item">Drill Mod 2</div>
+        <div class="slot-note">Swap in for planet cores. Swap back after.</div>
+      </div>
+    </div>
+    <div class="small muted">v2: Swap for Large Rover. Same loadout, more slots. Add Research Chamber when you have space — this becomes your primary mobile habitat.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Tether vs Rover Oxygen — Phased</div>
+    <table class="ref-table">
+      <tr><th>Phase</th><th>Rule</th></tr>
+      <tr>
+        <td class="key">Before Rover + Oxygenator</td>
+        <td>Tethers are mandatory. Drop every 10m. Never wander without them.</td>
+      </tr>
+      <tr>
+        <td class="key">After Rover + Oxygenator</td>
+        <td>Stop long tether chains. Park rover at cave entrance — tether only inside caves or on short routes from the rover.</td>
+      </tr>
+      <tr>
+        <td class="key">Always</td>
+        <td>Keep 10+ tethers in backpack. Craft instantly from Compound. They're your emergency backup.</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Controller / Handheld Tips</div>
+    <table class="ref-table">
+      <tr><th>Rule</th><th>Why</th></tr>
+      <tr><td class="key">Hot-slot tethers always</td><td>Keep in slot 1. Drop while walking — never stop to place.</td></tr>
+      <tr><td class="key">Quick-slot over backpack UI</td><td>Pre-load before leaving base. Avoid opening backpack mid-explore.</td></tr>
+      <tr><td class="key">Centralize all platforms</td><td>Centrifuge, Chamber, Furnace adjacent. Fewer button presses.</td></tr>
+      <tr><td class="key">Storage early</td><td>Print before you feel you need it. Prevents inventory juggling.</td></tr>
+      <tr><td class="key">Small Generator + Organic</td><td>Emergency power in caves. Rover battery dead = session over. This prevents it.</td></tr>
+    </table>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- REFERENCE PANEL -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="panel" id="panel-ref">
+
+  <div class="sec-title">Beacon System</div>
+  <div class="beacon-grid">
+    <div class="beacon-card">
+      <div class="beacon-dot" style="background:#2eb8e6"></div>
+      <div><div class="beacon-label">Blue</div><div class="beacon-desc">Cave entrances. Place every time without exception.</div></div>
+    </div>
+    <div class="beacon-card">
+      <div class="beacon-dot" style="background:#3ecf6e"></div>
+      <div><div class="beacon-label">Green</div><div class="beacon-desc">Ore veins worth returning to.</div></div>
+    </div>
+    <div class="beacon-card">
+      <div class="beacon-dot" style="background:#f0a832"></div>
+      <div><div class="beacon-label">Yellow</div><div class="beacon-desc">Research ruins and POIs not yet cleared.</div></div>
+    </div>
+    <div class="beacon-card">
+      <div class="beacon-dot" style="background:#e85c5c"></div>
+      <div><div class="beacon-label">Red</div><div class="beacon-desc">Hazard zones — aggressive plants, unstable terrain.</div></div>
+    </div>
+  </div>
+  <div class="small muted mt8 mb8">Keep 5+ Quartz in backpack at all times. The landscape looks identical everywhere.</div>
+
+  <div class="spacer"></div>
+  <div class="sec-title">Always Carry</div>
+  <table class="ref-table">
+    <tr><th>Item</th><th>Amount</th><th>Why</th></tr>
+    <tr><td class="key">Tethers</td><td>10+</td><td>Oxygen insurance. Craft instantly from Compound.</td></tr>
+    <tr><td class="key">Small Battery</td><td>2</td><td>Power for tools on foreign planets.</td></tr>
+    <tr><td class="key">Beacon</td><td>3+</td><td>Mark caves and ore veins. Made from Quartz.</td></tr>
+    <tr><td class="key">Soil Canisters</td><td>3 full</td><td>Ready for Centrifuge the moment you return.</td></tr>
+    <tr><td class="key">Hydrazine</td><td>4+ (shuttle)</td><td>Shuttle fuel. Running out mid-trip is unpleasant.</td></tr>
+    <tr><td class="key">Oxygenator</td><td>On Rover</td><td>Never leave base planet without this on the rover.</td></tr>
+    <tr><td class="key">Compound</td><td>50 carry / 200+ rover</td><td>Carry light. Stockpile on rover storage.</td></tr>
+    <tr><td class="key">Small Generator + Organic</td><td>1 + handful</td><td>Emergency power. Dead rover in a cave = session over.</td></tr>
+  </table>
+
+  <div class="spacer"></div>
+  <div class="sec-title">Planet Quick Reference</div>
+  <table class="ref-table">
+    <tr><th>Planet</th><th>Target Resource</th><th>Hazard</th><th>Verdict</th></tr>
+    <tr><td class="key">Sylva</td><td>Quartz, Laterite, Malachite</td><td>None</td><td><span class="tag green">Home</span></td></tr>
+    <tr><td class="key">Desolo</td><td>Zinc, Wolframite</td><td>None</td><td><span class="tag green">First moon</span></td></tr>
+    <tr><td class="key">Calidor</td><td>Copper, Titanite</td><td>Heat storms</td><td><span class="tag amber">Visit</span></td></tr>
+    <tr><td class="key">Vesania</td><td>Titanite, Lithium</td><td>Wildlife</td><td><span class="tag amber">Visit</span></td></tr>
+    <tr><td class="key">Novus</td><td>Silicone, Hematite</td><td>None</td><td><span class="tag green">Calm</span></td></tr>
+    <tr><td class="key">Glacio</td><td>Tungsten, Astronium</td><td>Cold caves</td><td><span class="tag amber">Late game</span></td></tr>
+    <tr><td class="key">Atrox</td><td>Hydrogen, Helium</td><td>Lethal</td><td><span class="tag red">Not yet</span></td></tr>
+    <tr><td class="key">Attól (DLC)</td><td>Corruption nodes</td><td>Glitch Storms*</td><td><span class="tag purple">DLC</span></td></tr>
+  </table>
+  <div class="small muted mt8">*Glitch Storms scramble tech and displace items — unlike standard storms (visual only). Shelter when one hits.</div>
+
+  <div class="spacer"></div>
+  <div class="sec-title">Fast Bytes</div>
+  <table class="ref-table">
+    <tr><th>Source</th><th>Notes</th></tr>
+    <tr><td class="key">Research Chamber</td><td>Run constantly. Never idle. Fill before logging off.</td></tr>
+    <tr><td class="key">Cave Research Items</td><td>Deep caves = better items. Small underground samples = 300+ Bytes each.</td></tr>
+    <tr><td class="key">Soil Centrifuge output</td><td>Quartz → research directly for Bytes.</td></tr>
+    <tr><td class="key">Trade Platform</td><td>Sell Titanium, Graphene for high Byte value. Check prices each visit.</td></tr>
+    <tr><td class="key">Gateway activation</td><td>Each Gateway Core awards unique Research Items.</td></tr>
+    <tr><td class="key">Astronium</td><td>Found near planet cores. Very high Bytes per unit.</td></tr>
+  </table>
+
+  <div class="spacer"></div>
+  <div class="sec-title">Storms — Quick Reference</div>
+  <table class="ref-table">
+    <tr><th>Type</th><th>Threat Level</th><th>Action</th></tr>
+    <tr><td class="key">Standard storm</td><td><span class="tag">Visual only</span></td><td>Keep moving. Not a primary threat. Watch oxygen, not the storm.</td></tr>
+    <tr><td class="key">Glitch Storm (DLC)</td><td><span class="tag red">Mechanical</span></td><td>Scrambles tech, displaces items. Get inside a structure.</td></tr>
+  </table>
+
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- FRICTION PANEL -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="panel" id="panel-friction">
+
+  <div class="card">
+    <div class="card-title">When This Feels Boring, Do This</div>
+    <div class="boring-item">
+      <div class="boring-feel">Slow / grindy</div>
+      <div class="boring-fix">You skipped automation. Stop everything. Print Soil Centrifuge. Mount on Rover. Run it once. Proceed.</div>
+    </div>
+    <div class="boring-item">
+      <div class="boring-feel">Repetitive / samey</div>
+      <div class="boring-fix">You're stuck on Sylva. Get in the shuttle right now. Go to Desolo. A new planet resets everything.</div>
+    </div>
+    <div class="boring-item">
+      <div class="boring-feel">Cluttered</div>
+      <div class="boring-fix">You're overbuilding. Stop building. Explore a cave. Come back when you know what you actually need.</div>
+    </div>
+    <div class="boring-item">
+      <div class="boring-feel">Aimless</div>
+      <div class="boring-fix">No clear goal. Pick one: activate a Gateway, get a specific resource, or unlock one catalog item. Just one.</div>
+    </div>
+    <div class="boring-item">
+      <div class="boring-feel">Frustrating</div>
+      <div class="boring-fix">Oxygen or power failure loop. Build a Medium Battery and Oxygenator before the next session. Remove the friction source.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Avoid These Mistakes</div>
+    <table class="ref-table">
+      <tr><th>Mistake</th><th>Why It Matters</th></tr>
+      <tr><td class="key">Skipping Soil Centrifuge</td><td>You will manually gather Compound and Resin for the entire game.</td></tr>
+      <tr><td class="key">Idling Research Chamber</td><td>Bytes are the only unlock currency. An idle Chamber is everything left on the table.</td></tr>
+      <tr><td class="key">No battery storage</td><td>Solar with no battery = base shuts down every night.</td></tr>
+      <tr><td class="key">Digging straight down</td><td>No floor = freefall. Always dig at an angle.</td></tr>
+      <tr><td class="key">Exploring without tethers</td><td>Oxygen death in 30 seconds. Always tether until you have rover oxygen.</td></tr>
+      <tr><td class="key">Overbuilding before automating</td><td>Big static base on manual loops = misery. Automate first.</td></tr>
+      <tr><td class="key">Not activating Gateways</td><td>Fast travel between planets is transformative. They're free — just power them.</td></tr>
+      <tr><td class="key">Panicking about storms</td><td>Standard storms are visual. Real threats: oxygen, fall damage, aggressive plants.</td></tr>
+      <tr><td class="key">Hoarding vs researching</td><td>Research Items in storage are Bytes not earned.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Do This / Not That</div>
+    <table class="ref-table">
+      <tr><th>Do This</th><th>Not That</th></tr>
+      <tr><td class="green">Automate Compound/Resin by hour one</td><td class="red">Manually gather all game</td></tr>
+      <tr><td class="green">Research Chamber running constantly</td><td class="red">Fill once and forget it</td></tr>
+      <tr><td class="green">Tether before every explore</td><td class="red">Walk out untethered "just quickly"</td></tr>
+      <tr><td class="green">Refine ore before trading</td><td class="red">Sell Laterite at base value</td></tr>
+      <tr><td class="green">Activate surface Gateways on arrival</td><td class="red">Skip Gateways and wonder why travel is slow</td></tr>
+      <tr><td class="green">Beacon on every cave entrance</td><td class="red">Try to find it by memory later</td></tr>
+      <tr><td class="green">Battery next to every solar cluster</td><td class="red">Solar with no battery — base dies nightly</td></tr>
+      <tr><td class="green">Drill at an angle underground</td><td class="red">Drill straight down and freefall</td></tr>
+    </table>
+  </div>
+
+</div>
+
+</main>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+const PHASES = [
+  {
+    num: 1, name: "Survive & Power Up",
+    sub: "You haven't automated yet",
+    steps: [
+      { text: "Gather Compound + Resin from clusters near Shelter", note: "They glow faintly. Check the ground." },
+      { text: "Craft Tethers from backpack. Drop every 10m.", note: "Uses 1 Compound. Oxygen depends on this." },
+      { text: "Print Small Printer → Smelting Furnace on Platform B", note: "" },
+      { text: "Mine Laterite → smelt Aluminum", note: "Grey-blue ore veins on surface and shallow caves." },
+      { text: "Add power: Small Solar Panel or Small Wind Vane", note: "No power = no printers." },
+      { text: "Print Medium Printer", note: "Opens the entire mid-game." },
+    ],
+    next: "Medium Printer running. Power green."
+  },
+  {
+    num: 2, name: "Automate",
+    sub: "You're still manually gathering",
+    steps: [
+      { text: "Print Research Chamber → start immediately", note: "Never idle it. Bytes are the real currency." },
+      { text: "Print Medium Rover", note: "2× Aluminum. Your mobile base." },
+      { text: "Print Soil Centrifuge → mount on Rover", note: "2× Compound + 2× Resin." },
+      { text: "Fill 3 soil canisters → run Centrifuge", note: "Automation begins. Never gather manually again." },
+      { text: "Print Oxygenator → mount on Rover", note: "Oxygen network follows the rover now." },
+      { text: "Unlock Packager via Bytes catalog", note: "1× Graphite. Shrinks large items for backpack. Before first shuttle trip." },
+    ],
+    next: "Centrifuge producing. Research Chamber running."
+  },
+  {
+    num: 3, name: "First Moon",
+    sub: "Automated but stuck on Sylva",
+    steps: [
+      { text: "Print Small Shuttle", note: "1× Aluminum + 1× Ceramic." },
+      { text: "Fly to Desolo", note: "First moon. No hazards. High research value." },
+      { text: "Activate 2–3 surface Gateways", note: "Bring battery + power source to activate." },
+      { text: "Gather Wolframite (Tungsten ore)", note: "Grey ore clusters. Take what you can carry." },
+      { text: "Return to Sylva → smelt Tungsten", note: "Opens mid-game tech." },
+    ],
+    next: "Desolo Gateway active. Tungsten in hand."
+  },
+  {
+    num: 4, name: "Mid-Game",
+    sub: "Have moon access — no Chemistry Lab",
+    steps: [
+      { text: "Unlock Large Printer with Bytes", note: "Opens Chemistry Lab, Atmospheric Condenser." },
+      { text: "Print Chemistry Lab", note: "Required for Nanocarbon Alloy → RTG." },
+      { text: "Craft Nanocarbon Alloy → print RTG", note: "4U/s constant power. Set and forget." },
+      { text: "Calidor for Titanite → smelt Titanium", note: "Heat storms. Build shelter before storm." },
+      { text: "Build Trade Platform", note: "Sell surplus resources for Bytes." },
+    ],
+    next: "RTG powering base. Chemistry Lab running."
+  },
+  {
+    num: 5, name: "Gateway Network",
+    sub: "Full base — no complete gateway network",
+    steps: [
+      { text: "Activate all 6 surface Gateways on each planet", note: "Power them with battery + solar." },
+      { text: "Drill to Gateway Engine at each core", note: "Drill Mod 2+ required. Dig at angle, never straight down." },
+      { text: "Full network: Sylva → Desolo → Calidor → Novus → Vesania → Glacio", note: "Atrox last — lethal weather." },
+      { text: "Atmospheric Condenser → harvest gases for trade", note: "Hydrogen, Argon, Methane = high value." },
+      { text: "Auto Extractor on main ore deposits", note: "Passive mining. No presence needed." },
+    ],
+    next: "Can teleport between all planets instantly."
+  },
+  {
+    num: 6, name: "Open Loop + DLC",
+    sub: "Everything working — open exploration",
+    steps: [
+      { text: "Glitchwalkers DLC: fly to Attól", note: "Craft Corruption Shield before landing in deep zones." },
+      { text: "Awakening DLC: complete all 7 Gateway Engines", note: "Revisit each core in sequence. Narrative conclusion." },
+      { text: "Check energy level and match activity", note: "High → new planet. Medium → resource run. Low → base vibe." },
+      { text: "Nexus daily missions", note: "Quicksilver + Bytes every session." },
+      { text: "Build with intention — you've earned it", note: "" },
+    ],
+    next: "You're playing your way — the guide has done its job."
+  },
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+function loadState() {
+  try {
+    return JSON.parse(localStorage.getItem('astroneer_state') || '{}');
+  } catch(e) { return {}; }
+}
+function saveState(s) {
+  localStorage.setItem('astroneer_state', JSON.stringify(s));
+}
+
+let state = loadState();
+if (!state.currentPhase) state.currentPhase = 1;
+if (!state.checks) state.checks = {};
+
+function getPhaseStatus(n) {
+  if (n < state.currentPhase) return 'done';
+  if (n === state.currentPhase) return 'current';
+  return 'upcoming';
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function renderAll() {
+  renderNowBox();
+  renderMiniGrid();
+  renderPhaseDetail();
+  updateHeaderBadge();
+}
+
+function updateHeaderBadge() {
+  document.getElementById('header-phase').textContent = 'Phase ' + state.currentPhase;
+}
+
+function renderNowBox() {
+  const p = PHASES[state.currentPhase - 1];
+  const stepsHtml = p.steps.map((s, i) => `
+    <li>
+      <span class="step-num">${i+1}.</span>
+      <div>
+        <div>${s.text}</div>
+        ${s.note ? `<div class="small muted">${s.note}</div>` : ''}
+      </div>
+    </li>
+  `).join('');
+  document.getElementById('now-box').innerHTML = `
+    <div class="now-label">▸ Right Now — Phase ${p.num}</div>
+    <div class="now-title">${p.name}</div>
+    <div class="now-sub">${p.sub}</div>
+    <ul class="now-steps">${stepsHtml}</ul>
+    <div class="now-next">NEXT → ${p.next}</div>
+  `;
+}
+
+function renderMiniGrid() {
+  const grid = document.getElementById('phase-grid-mini');
+  grid.innerHTML = PHASES.map(p => {
+    const status = getPhaseStatus(p.num);
+    return `
+      <div class="phase-card ${status}" onclick="setPhase(${p.num})">
+        ${status === 'done' ? '<span class="done-mark">✓</span>' : ''}
+        <div class="phase-num">Phase ${p.num}</div>
+        <div class="phase-name">${p.name}</div>
+        <div class="phase-status">${status === 'current' ? '← current' : status === 'done' ? 'complete' : ''}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderPhaseDetail() {
+  const list = document.getElementById('phase-detail-list');
+  list.innerHTML = PHASES.map(p => {
+    const status = getPhaseStatus(p.num);
+    const stepsHtml = p.steps.map((s, i) => {
+      const key = `p${p.num}s${i}`;
+      const checked = state.checks[key];
+      return `
+        <li class="${checked ? 'checked' : ''}" onclick="togglePhaseCheck(${p.num}, ${i})">
+          <div class="check-box" id="${key}-box">${checked ? '✓' : ''}</div>
+          <div>
+            <div class="check-text">${s.text}</div>
+            ${s.note ? `<div class="check-sub">${s.note}</div>` : ''}
+          </div>
+        </li>
+      `;
+    }).join('');
+    return `
+      <div class="card" style="${status === 'current' ? 'border-color: var(--accent)' : status === 'done' ? 'border-color: var(--green); opacity:0.7' : ''}">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div class="card-title" style="margin-bottom:0">Phase ${p.num} — ${p.name}</div>
+          <button onclick="setPhase(${p.num}); event.stopPropagation()" style="font-family:var(--mono); font-size:10px; background: ${status === 'current' ? 'var(--accent)' : 'var(--border)'}; color: ${status === 'current' ? 'var(--bg)' : 'var(--muted)'}; border:none; padding:4px 10px; border-radius:2px; cursor:pointer;">
+            ${status === 'current' ? '← Current' : 'Set Current'}
+          </button>
+        </div>
+        <ul class="checklist">${stepsHtml}</ul>
+        <div class="small amber mt8">NEXT → ${p.next}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── INTERACTIONS ──────────────────────────────────────────────────────────
+function setPhase(n) {
+  state.currentPhase = n;
+  saveState(state);
+  renderAll();
+}
+
+function togglePhaseCheck(phaseNum, stepIdx) {
+  const key = `p${phaseNum}s${stepIdx}`;
+  state.checks[key] = !state.checks[key];
+  saveState(state);
+  renderPhaseDetail();
+}
+
+function toggleCheck(el, key) {
+  el.classList.toggle('checked');
+  const box = document.getElementById(key + '-box');
+  if (el.classList.contains('checked')) {
+    box.textContent = '✓';
+    box.style.background = 'var(--green)';
+    box.style.borderColor = 'var(--green)';
+    box.style.color = 'var(--bg)';
+  } else {
+    box.textContent = '';
+    box.style.background = '';
+    box.style.borderColor = '';
+    box.style.color = '';
+  }
+}
+
+function resetAll() {
+  if (confirm('Reset all progress? This cannot be undone.')) {
+    state = { currentPhase: 1, checks: {} };
+    saveState(state);
+    renderAll();
+  }
+}
+
+// ── NAV ───────────────────────────────────────────────────────────────────
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+renderAll();
+</script>
+</body>
+</html>
